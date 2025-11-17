@@ -1,0 +1,108 @@
+ {
+    "Tesla": {
+        "subreddits": ["teslamotors", "electricvehicles", "cars", "technology"],
+        "keywords": ["tesla", "model 3", "model y"], 
+        "category": "automotive"
+    },
+    "Apple": {
+        "subreddits": ["apple", "iphone", "mac", "technology"],
+        "keywords": ["apple", "iphone", "macbook"],
+        "category": "tech"
+    },
+    "Google": {
+        "subreddits": ["google", "android", "pixel", "technology"],
+        "keywords": ["google", "pixel", "android"],
+        "category": "tech"
+    },
+     "Meta": {  
+        "subreddits": ["facebook", "instagram", "technology", "socialmedia"],
+        "keywords": ["meta", "facebook", "instagram", "zuckerberg"],
+        "category": "tech"
+    },
+    "Microsoft": {
+        "subreddits": ["microsoft", "windows", "surface", "technology"],
+        "keywords": ["microsoft", "windows", "xbox"],
+        "category": "tech"
+    },
+    "Amazon": {
+        "subreddits": ["amazon", "aws", "technology"],
+        "keywords": ["amazon", "aws", "alexa"],
+        "category": "tech"
+    },
+    
+    "McDonald's": {
+        "subreddits": ["mcdonalds", "fastfood", "food"],
+        "keywords": ["mcdonalds", "mcdonald"],
+        "category": "food"
+    },
+    "Starbucks": {
+        "subreddits": ["starbucks", "coffee", "food"],
+        "keywords": ["starbucks"],
+        "category": "food"
+    },
+    "Coca-Cola": {
+        "subreddits": ["cocacola", "soda", "food"],
+        "keywords": ["coca cola", "coke"],
+        "category": "beverage"
+    },
+    "Pepsi": {
+        "subreddits": ["pepsi", "soda", "food"],
+        "keywords": ["pepsi"],
+        "category": "beverage"
+    },
+
+    "Walmart": {
+        "subreddits": ["walmart", "shopping", "retail"],
+        "keywords": ["walmart"],
+        "category": "retail"
+    },
+    "Target": {
+        "subreddits": ["target", "shopping", "retail"],
+        "keywords": ["target"],
+        "category": "retail"
+    },
+    "IKEA": {
+        "subreddits": ["ikea", "furniture", "homeimprovement"],
+        "keywords": ["ikea"],
+        "category": "furniture"
+    },
+
+    "Nintendo": {
+        "subreddits": ["nintendo", "gaming", "nintendoswitch"],
+        "keywords": ["nintendo", "switch"],
+        "category": "gaming"
+    },
+    "PlayStation": {
+        "subreddits": ["playstation", "ps5", "gaming"],
+        "keywords": ["playstation", "ps5"],
+        "category": "gaming"
+    },
+    "Xbox": {
+        "subreddits": ["xbox", "gaming", "xboxone"],
+        "keywords": ["xbox"],
+        "category": "gaming"
+    },
+
+    "Netflix": {
+        "subreddits": ["netflix", "television", "entertainment"],
+        "keywords": ["netflix"],
+        "category": "streaming"
+    },
+    "Disney": {
+        "subreddits": ["disney", "disneyplus", "movies"],
+        "keywords": ["disney", "disney+"],
+        "category": "entertainment"
+    },
+
+    "Nike": {
+        "subreddits": ["nike", "sneakers", "fashion"],
+        "keywords": ["nike"],
+        "category": "fashion"
+    },
+    "Adidas": {
+        "subreddits": ["adidas", "sneakers", "fashion"],
+        "keywords": ["adidas"],
+        "category": "fashion"
+    }
+}
+
