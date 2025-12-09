@@ -8,3 +8,14 @@ Thumbs.db
 
 .vscode/
 .idea/
+
+# Data / outputs
+*.csv
+*.json
+*.sqlite
+*.db
+
+
+#custom
+.env
+.analyser.py/

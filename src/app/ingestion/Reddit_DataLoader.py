@@ -1,6 +1,8 @@
 import requests
 import time
-
+import pandas as pd
+import json
+import os
 
 class RedditDataLoader:
     def __init__(self, Client_ID, Secret_Key, username, password, user_agent):
@@ -13,10 +15,23 @@ class RedditDataLoader:
         self.headers = {'User-Agent': user_agent}
         self.token = None
 
+        self.checkpoint_file = "reddit_checkpoint.json"   # CHECKPOINT
+
         self._authenticate()
 
+    #  CHECKPOINT LOGIC
+    def save_checkpoint(self, data):
+        with open(self.checkpoint_file, "w") as f:
+            json.dump(data, f, indent=2)
+
+    def load_checkpoint(self):
+        if os.path.exists(self.checkpoint_file):
+            with open(self.checkpoint_file, "r") as f:
+                return json.load(f)
+        return None
+    
+    #AUTHENTIFICATION
     def _authenticate(self):
-        """Authenticate with Reddit"""
         auth = requests.auth.HTTPBasicAuth(self.Client_ID, self.Secret_Key)
 
         data = {
@@ -41,11 +56,10 @@ class RedditDataLoader:
             print("✅ Authentication successful")
 
         except Exception as e:
-            print(f"❌ Authentication failed: {e}")
+            print(f"Authentication failed: {e}")
             raise
 
     def _fetch_post_comments(self, subreddit, post_id, limit=5):
-        """Fetch comments for one post"""
         comments = []
 
         try:
@@ -71,27 +85,34 @@ class RedditDataLoader:
                         })
 
         except Exception as e:
-            print(f"⚠️ Error fetching comments: {e}")
+            print(f"Error fetching comments: {e}")
 
         return comments
 
     def fetch_subreddits(self, brand_batch, posts_per_sub=30, comments_per_post=5):
-        all_posts = {}
-        all_comments = {}
 
-        # Prepare storage
-        for brand in brand_batch:
-            all_posts[brand['name']] = []
-            all_comments[brand['name']] = []
+        checkpoint = self.load_checkpoint()
+
+        if checkpoint:
+            print("Resuming from checkpoint...")
+            all_posts = checkpoint["all_posts"]
+            all_comments = checkpoint["all_comments"]
+            progress = checkpoint["progress"]
+        else:
+            print("➡️ No checkpoint found, starting fresh")
+            all_posts = {brand['name']: [] for brand in brand_batch}
+            all_comments = {brand['name']: [] for brand in brand_batch}
+            progress = {} 
 
         for brand in brand_batch:
             brand_name = brand['name']
 
             for sub in brand['subreddits']:
-                print(f"\n📊 Fetching from r/{sub}...")
+                print(f"\nFetching from r/{sub}...")
 
-                posts_fetched = 0
-                after = None
+                key = f"{brand_name}_{sub}"
+                posts_fetched = progress.get(key, {}).get("posts_fetched", 0)
+                after = progress.get(key, {}).get("after", None)
 
                 while posts_fetched < posts_per_sub:
                     try:
@@ -102,7 +123,7 @@ class RedditDataLoader:
                         )
 
                         if res.status_code != 200:
-                            print(f"⚠️ Failed (status {res.status_code})")
+                            print(f"Failed (status {res.status_code})")
                             break
 
                         data = res.json()['data']
@@ -110,7 +131,7 @@ class RedditDataLoader:
                         after = data['after']
 
                         if not posts:
-                            print("ℹ️ No more posts")
+                            print("No more posts")
                             break
 
                         for post in posts:
@@ -122,7 +143,7 @@ class RedditDataLoader:
 
                             # Save post
                             all_posts[brand_name].append({
-                                'brand' : brand_name,
+                                'brand': brand_name,
                                 'subreddit': sub,
                                 'post_id': post_id,
                                 'title': p.get('title', ''),
@@ -130,13 +151,11 @@ class RedditDataLoader:
                                 'score': p.get('score', 0),
                                 'upvote_ratio': p.get('upvote_ratio', 0.0),
                                 'num_comments': p.get('num_comments', 0),
-                                'created_utc': p.get('created_utc', 0),
-                                'url': p.get('permalink', '')
+                                'created_utc': p.get('created_utc', 0)
                             })
 
                             posts_fetched += 1
 
-                            # Fetch comments
                             comments = self._fetch_post_comments(sub, post_id, comments_per_post)
 
                             for c in comments:
@@ -144,7 +163,18 @@ class RedditDataLoader:
 
                             all_comments[brand_name].extend(comments)
 
-                            time.sleep(0.5)  # rate limit
+                            time.sleep(0.5)
+
+                        progress[key] = {
+                            "posts_fetched": posts_fetched,
+                            "after": after
+                        }
+
+                        self.save_checkpoint({
+                            "all_posts": all_posts,
+                            "all_comments": all_comments,
+                            "progress": progress
+                        })
 
                         if not after or posts_fetched >= posts_per_sub:
                             break
@@ -152,68 +182,19 @@ class RedditDataLoader:
                         time.sleep(2)
 
                     except Exception as e:
-                        print(f"❌ Error fetching r/{sub}: {e}")
-                        break
+                        print(f"Error fetching r/{sub}: {e}")
+                        print("Saving checkpoint before exit...")
+                        self.save_checkpoint({
+                            "all_posts": all_posts,
+                            "all_comments": all_comments,
+                            "progress": progress
+                        })
+                        return all_posts, all_comments
 
                 print(f"  ✅ {posts_fetched} posts fetched")
 
-        print("\n🎉 Done fetching")
+        print("\nDone fetching — removing checkpoint")
+        if os.path.exists(self.checkpoint_file):
+            os.remove(self.checkpoint_file)
+
         return all_posts, all_comments
-
-
-# ========================================
-# USAGE EXAMPLE
-# ========================================
-
-if __name__ == "__main__":
-    # Your credentials
-    CLIENT_ID = 'Tf2Y-NpyJa8bnCi6Yt-tvg'
-    SECRET_KEY = 'jxRwhxIfJLKTYETYoBqYhAQ44shmAA'
-    USERNAME = 'Brave-Librarian7168'
-    PASSWORD = 'Tossacoin753'
-    USER_AGENT = 'script:sentiment.analyzer:v1.0 (by u/Brave-Librarian7168)'
-    
-    # Initialize loader
-    loader = RedditDataLoader(
-        Client_ID=CLIENT_ID,
-        Secret_Key=SECRET_KEY,
-        username=USERNAME,
-        password=PASSWORD,
-        user_agent=USER_AGENT
-    )
-    
-    # Fetch data
-    batch =[{'subreddits': ['teslamotors', 'electricvehicles', 'cars', 'technology'], 
-             'keywords': ['tesla', 'model 3', 'model y'], 
-             'category': 'automotive', 
-             'name': 'Tesla'}, 
-             {'subreddits': ['apple', 'iphone', 'mac', 'technology'],
-               'keywords': ['apple', 'iphone', 'macbook'],
-                 'category': 'tech', 
-                 'name': 'Apple'}]
-    
-    posts, comments = loader.fetch_subreddits(
-        brand_batch=batch,
-        posts_per_sub=20,
-        comments_per_post=5
-    )
-    
-    print("\n" + "="*60)
-    print("SAMPLE POSTS")
-    print("="*60)
-
-    all_posts_flat = [p for brand in posts.values() for p in brand]
-
-    for post in all_posts_flat[:3]:
-        print(f"\nr/{post['subreddit']}: {post['title'][:60]}...")
-        print(f"Score: {post['score']} | Comments: {post['num_comments']}")
-
-    print("\n" + "="*60)
-    print("SAMPLE COMMENTS")
-    print("="*60)
-
-    all_comments_flat = [c for brand in comments.values() for c in brand]
-
-    for comment in all_comments_flat[:5]:
-        print(f"\n{comment['body'][:100]}...")
-        print(f"Score: {comment['score']}")
