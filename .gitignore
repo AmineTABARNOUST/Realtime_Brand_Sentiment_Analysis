@@ -16,6 +16,10 @@ Thumbs.db
 *.db
 
 
-#custom
+
+# Custom files
+analyser.py
+config.py
+Training_data.py
 .env
-.analyser.py/
+
